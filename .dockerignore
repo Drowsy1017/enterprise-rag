@@ -1,0 +1,6 @@
+*
+!rag/
+!rag/*.py
+!rag/demo.html
+!requirements.txt
+**/__pycache__/

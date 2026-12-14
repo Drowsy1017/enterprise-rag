@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>知識庫問答 · Folio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6fa;color:#1a2138;font:15px/1.65 "Segoe UI","Microsoft JhengHei",sans-serif}
+header{background:white;border-bottom:1px solid #e2e5ee}
+nav,main{width:min(1140px,92%);margin:auto}
+nav,.row,.brand{display:flex;align-items:center;gap:12px}
+nav{height:72px}
+.brand{font-size:23px;font-weight:750;letter-spacing:-1px;margin-right:auto}
+.brand span{font-size:14px;letter-spacing:1px;border-left:1px solid #ddd;padding-left:16px}
+a,.link{color:#5146c8;text-decoration:none;font-size:14px}
+main{padding:36px 0 60px}
+h1,h2,p{margin:0}
+h1{font-size:32px;letter-spacing:1px}
+h2{font-size:19px}
+p,small,summary{color:#626b84}
+small,summary{font-size:13px}
+.row{justify-content:space-between;flex-wrap:wrap}
+.panel{background:white;border:1px solid #e0e3ec;border-radius:18px;padding:26px;box-shadow:0 3px 9px #15245204;min-width:0}
+.access{margin:24px 0 20px;padding:16px 22px}
+.access input{flex:1;min-width:160px;max-width:440px}
+.grid{display:grid;grid-template-columns: 2fr 3fr;gap:20px;align-items:start}
+label{font-weight:600;font-size:14px}
+.panel>label{display:block;margin:18px 0 6px}
+input,textarea,button{font:inherit;border-radius:10px;padding:10px 14px}
+input,textarea{width:100%;border:1px solid #d8dce8;color:inherit;background:#fcfdff}
+textarea{resize:vertical;display:block}
+:focus-visible{outline:3px solid #afaaff;outline-offset:2px}
+button,summary{cursor:pointer}
+button{background:#5447d8;color:white;font-weight:600;border:0;font-size:14px}
+button:hover{filter:brightness(.93)}
+button:disabled{opacity:.6;cursor:wait}
+.alt{background:#eeedff;color:#493ec5}
+.link{background:none;padding:4px}
+#save{width:100%;margin-top:16px}
+.badge{color:#5549ce;background:#efedff;padding:4px 9px;font:600 13px monospace;border-radius:7px;margin-right:9px;vertical-align:2px}
+#status{font-size:14px;color:#5d6480;overflow-wrap:anywhere}
+#status.error{color:#ba343c}
+#status.ok{color:#097354}
+#result{margin-top:20px;border-radius:14px;background:#f6f6fe;padding:24px;overflow-wrap:anywhere}
+#empty{text-align:center;padding:12px 0}
+#empty svg{display:block;margin:0 auto 14px}
+#answer,details p{white-space:pre-wrap}
+#answer{font-size:16px;line-height:1.9}
+details{border-top:1px solid #dcdff0;margin-top:16px;padding-top:14px}
+details p{margin-top:10px}
+summary{color:#4439ac;font-weight:600}
+#files .row{border-top:1px solid #eee;margin-top:16px;padding-top:14px;overflow-wrap:anywhere}
+#files button{color:#a83a43}
+#files span{min-width:0;flex:1}
+#question{margin-bottom:14px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.panel{padding:18px}.access input{max-width:none}main{padding-top:20px}.brand span{display:none}.access label{width:100%}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<header><nav>
+<div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5447d8"/><path d="M8 10h21l-5 5H8zm0 8h15l-5 5H8zm0 8h8l-5 5H8z" fill="white"/></svg>Folio <span>企業知識庫</span></div>
+<a href="/docs" target="_blank" rel="noopener">API 文件 ↗</a></nav></header>
+<main>
+<h1>知識庫問答</h1>
+<p>先匯入一份文件，再用自然語言提問，對照回答與原文。</p>
+<section class="panel access">
+<div class="row"><label for="key">API 金鑰</label>
+<input type="password" autocomplete="off" id="key" placeholder="貼上 .env 裡的 key 值，不含引號">
+<button id="check" class="alt">測試連線</button>
+<span id="status" role="status">金鑰只留在本頁</span></div>
+</section>
+<div class="grid">
+<section class="panel">
+<div class="row"><h2><span class="badge">01</span>匯入文件</h2><button class="link" id="example">載入範例</button></div>
+<label for="title">文件標題</label><input id="title" maxlength="200">
+<label for="body">文件內容</label><textarea id="body" rows="6" maxlength="50000"></textarea>
+<button id="save">＋ 匯入知識庫</button>
+<div id="files"></div>
+<small>文件會保存在知識庫。下方的匯入紀錄僅限本頁，示範後可先刪除文件再離開。</small>
+</section>
+<section class="panel">
+<h2><span class="badge">02</span>詢問知識庫</h2>
+<label for="question">你的問題</label>
+<textarea id="question" rows="2" maxlength="500"></textarea>
+<div class="row"><button id="search" class="alt">只搜尋原文</button><button id="ask">送出提問 ↗</button></div>
+<div id="result" aria-live="polite">
+<div id="empty">
+<svg width="140" height="102" viewBox="0 0 140 102" aria-hidden="true">
+<ellipse cx="70" cy="91" rx="55" ry="6" fill="#e4e3fc"/>
+<g stroke="#584dc9" stroke-width="2.4" stroke-linejoin="round">
+<path d="M20 64 69 44 120 64 70 86Z" fill="#aca5ff"/>
+<path d="M20 51 69 31 120 51 70 73Z" fill="#d1ceff"/>
+<path d="M20 38 69 18 120 38 70 60Z" fill="white"/>
+<path d="m47 37 23-9m-14 14 23-9m-13 14 14-6" stroke-linecap="round"/>
+<path d="m101 6 3 9 9 3-9 3-3 9-3-9-9-3 9-3Z" fill="#fbc56a"/>
+</g></svg>
+<strong>準備好第一個問題了嗎？</strong>
+<p>送出後，這裡會顯示回答與引用片段。</p></div>
+<div id="answer"></div><div id="sources"></div>
+</div></section></div></main>
+<script>
+const $=id=>document.getElementById(id)
+function sample(){
+  $('title').value='差旅費申請辦法（示範）'
+  $('body').value='員工需於返程後十日內申請差旅費。申請時請附上交通票據與住宿發票，並送交部門主管審核。'
+  $('question').value='返程後多久要申請差旅費？'
+}
+sample()
+$('example').onclick=sample
+function statusText(text,kind=''){
+  $('status').textContent=text
+  $('status').className=kind
+}
+function clearResult(){
+  $('empty').hidden=false
+  $('answer').textContent=''
+  $('sources').replaceChildren()
+}
+$('key').oninput=()=>{
+  clearResult()
+  $('files').replaceChildren()
+  statusText('金鑰只留在本頁')
+}
+async function run(message,action){
+  if(!$('key').value.trim()){
+    $('key').focus()
+    return statusText('請先輸入 API 金鑰','error')
+  }
+  const controls=document.querySelectorAll('button,input,textarea')
+  controls.forEach(el=>el.disabled=true)
+  statusText(message)
+  try{statusText(await action(),'ok')}
+  catch(err){statusText(err instanceof TypeError?'無法連線，請檢查服務':err.message,'error')}
+  finally{controls.forEach(el=>el.disabled=false)}
+}
+async function api(path,data,method=data?'POST':'GET'){
+  const response=await fetch(path,{method,headers:{'X-API-Key':$('key').value.trim(),'Content-Type':'application/json'},body:JSON.stringify(data)})
+  if(!response.ok)throw Error(({401:'金鑰無效，請檢查 key 值',403:'需要 writer 寫入權限',422:'請確認欄位內容',503:'請檢查 Ollama 和 Qdrant 服務'})[response.status]||'請求失敗 '+response.status)
+  if(response.status!==204)return response.json()
+}
+$('check').onclick=()=>run('檢查模型與向量庫中…',async()=>{
+  await api('/health/ready')
+  return '已連線，模型與向量庫就緒'
+})
+function append(parent,tag,text,cls=''){
+  const node=document.createElement(tag)
+  node.className=cls
+  node.textContent=text
+  parent.append(node)
+  return node
+}
+$('save').onclick=()=>run('正在建立向量…',async()=>{
+  const title=$('title').value.trim(),text=$('body').value.trim()
+  if(!title||!text)throw Error('請填寫標題和內容')
+  const doc=await api('/v1/documents',{title,text})
+  clearResult()
+  if(!$(doc.document_id)){
+    const row=append($('files'),'div','','row')
+    row.id=doc.document_id
+    append(row,'span',title+' · '+doc.chunks+' 個片段')
+    append(row,'button','刪除','link').onclick=()=>{
+      if(confirm('確定從知識庫刪除「'+title+'」？同租戶將無法再查詢這份文件。')){
+        run('刪除中…',async()=>{
+          await api('/v1/documents/'+doc.document_id,undefined,'DELETE')
+          row.remove()
+          clearResult()
+          return '已刪除文件'
+        })
+      }
+    }
+  }
+  return '匯入完成，可以提問了'
+})
+for(const mode of ['ask','search']){
+  const ask=mode==='ask'
+  $(mode).onclick=()=>run(ask?'正在檢索與生成回答…':'搜尋中…',async()=>{
+    const question=$('question').value.trim()
+    if(!question)throw Error('請輸入問題')
+    clearResult()
+    $('empty').hidden=true
+    $('answer').textContent=ask?'正在閱讀相關片段…':'正在搜尋…'
+    let result
+    try{result=await api('/v1/'+mode,{question})}
+    catch(error){clearResult();throw error}
+    const sources=ask?result.sources:result
+    $('answer').textContent=ask?result.answer:sources.length?'搜尋結果':'查無相關片段，請確認文件已匯入。'
+    sources.forEach((src,i)=>{
+      const detail=append($('sources'),'details','')
+      detail.open=i===0
+      append(detail,'summary','['+(i+1)+'] '+src.title+' · 片段 '+(src.index+1)+' · 相似度 '+src.score.toFixed(3))
+      append(detail,'p',src.text)
+    })
+    return '找到 '+sources.length+' 個相關片段'
+  })
+}
+</script></body></html>

@@ -1,0 +1,27 @@
+name: enterprise-rag
+services:
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8000"
+    env_file: .env
+    environment:
+      RAG_QDRANT_URL: http://qdrant:6333
+      RAG_OLLAMA_URL: http://ollama:11434
+    depends_on: [qdrant, ollama]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8000/health/live')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  qdrant:
+    image: qdrant/qdrant:v1.17.0
+    volumes:
+      - vectors:/qdrant/storage
+  ollama:
+    image: ollama/ollama:0.15.6
+    volumes:
+      - models:/root/.ollama
+volumes:
+  vectors:
+  models:
